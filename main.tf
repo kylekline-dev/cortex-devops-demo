@@ -51,3 +51,4 @@ resource "aws_db_instance" "public_db" {
   storage_encrypted   = false
   skip_final_snapshot = true
 }
+
