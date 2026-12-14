@@ -12,3 +12,4 @@ provider "aws" {
 resource "aws_s3_bucket" "demo_bucket" {
   bucket = "cortex-devsecops-demo-artifacts-2026"
 }
+
