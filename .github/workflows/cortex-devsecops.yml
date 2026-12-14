@@ -1,0 +1,41 @@
+name: Cortex Cloud DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  security-gate:
+    name: Cortex Cloud IaC & Container Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Cortex Code & IaC Security Scan
+        uses: PaloAltoNetworks/cortex-cloud-scan@v1
+        with:
+          scan-type: code
+          api-base-url: ${{ secrets.CORTEX_API_BASE_URL }}
+          api-key-id: ${{ secrets.CORTEX_API_KEY_ID }}
+          api-key: ${{ secrets.CORTEX_API_KEY }}
+          directory: .
+          repo-id: ${{ github.repository }}
+          branch: ${{ github.head_ref || github.ref_name }}
+          upload-mode: upload
+
+      - name: Build Container Image
+        run: |
+          docker build -t cortex-demo-app:${{ github.sha }} .
+
+      - name: Cortex Container Image Scan (CWP)
+        uses: PaloAltoNetworks/cortex-cloud-scan@v1
+        with:
+          scan-type: image
+          api-base-url: ${{ secrets.CORTEX_API_BASE_URL }}
+          api-key-id: ${{ secrets.CORTEX_API_KEY_ID }}
+          api-key: ${{ secrets.CORTEX_API_KEY }}
+          image: cortex-demo-app:${{ github.sha }}
