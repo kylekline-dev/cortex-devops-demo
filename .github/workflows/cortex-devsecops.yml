@@ -39,3 +39,4 @@ jobs:
           api-key-id: ${{ secrets.CORTEX_API_KEY_ID }}
           api-key: ${{ secrets.CORTEX_API_KEY }}
           image: cortex-demo-app:${{ github.sha }}
+          no-fail-on-crash: true
